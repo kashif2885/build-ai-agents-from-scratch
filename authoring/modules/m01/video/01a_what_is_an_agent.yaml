@@ -1,0 +1,229 @@
+lesson: Module 1 · Lesson 1a
+title: What Is an AI Agent?
+subtitle: Three ways to use an LLM, and the moment a model chooses a tool by itself
+notebook: 01a_what_is_an_agent.ipynb
+
+scenes:
+  - type: title
+    say: >
+      Welcome to Module 1. In this lesson we answer the big question: what is an AI agent, really?
+      We'll compare three ways of using a language model, and you'll watch a model choose a tool by itself for the very first time.
+      The video has two parts. First the ideas, with diagrams. Then we walk through the notebook, cell by cell.
+
+  - type: section
+    part: 1
+    heading: The ideas
+    text: What makes a program an agent, and what it's made of
+    say: Part one. Let's build the right picture in your head before we look at any code.
+
+  - type: slide
+    heading: "Our example: 🎓 Study Buddy"
+    bullets:
+      - "📐 Math: **6 minutes** per page · 🔬 Science: **5**"
+      - "🏛️ History: **4 minutes** per page · 📚 Anything else: **3**"
+      - "Weekly badges: 🌱 Starter → 📘 Steady (300) → 🔥 Focused (600) → 🏆 Champion (1,000)"
+    say: >
+      All through this course we build one project: Study Buddy, an AI study assistant created by Kashif Amjad.
+      Study Buddy knows how long reading takes: six minutes per page for math, five for science, four for history, and three for anything else.
+      The minutes you study each week earn you a badge, from Starter, up through Steady and Focused, to Champion at a thousand minutes.
+      A student might ask: I need to read 40 pages of my algebra textbook. How long will that take?
+      Keep that question in mind. We'll answer it three different ways.
+
+  - type: big
+    text: An AI agent is a program where an LLM **decides the steps**, uses **tools**, and keeps going **until the job is done**.
+    note: The most important word is "decides".
+    say: >
+      Here's the definition we'll use for the whole course.
+      An AI agent is a program where a language model decides which steps to take, uses tools to take them, and keeps going until the job is done.
+      If you remember one word, remember "decides".
+
+  - type: slide
+    heading: Who decides the next step?
+    image: autonomy-spectrum.png
+    say: >
+      There are three ways to use a language model, and the difference between them is who decides the next step.
+      With one LLM call, you ask once and it answers once. Nobody decides anything, because there's only one step.
+      In a workflow, your code decides the steps, and the model fills in some of them.
+      In an agent, the model itself decides the steps, using tools in a loop until it's finished.
+      Moving from left to right gives the model more freedom. That makes it more flexible, but also less predictable.
+
+  - type: slide
+    heading: Think of it like hiring an assistant
+    bullets:
+      - "💬 **One LLM call:** a quick question in the hallway"
+      - "🛤️ **Workflow:** a checklist they follow exactly"
+      - "🤖 **Agent:** a goal, plus access to your systems. They work out the steps"
+    say: >
+      If that feels abstract, imagine you've hired a new assistant.
+      One LLM call is like asking them a quick question in the hallway. They answer from memory.
+      A workflow is like handing them a checklist. Step one, step two, step three, exactly as written.
+      An agent is like giving them a goal and a login to your systems, and letting them work out the steps themselves.
+
+  - type: slide
+    heading: What an LLM can't do on its own
+    bullets:
+      - "❌ Know private data, like Study Buddy's rules"
+      - "❌ Know what happened after it was trained"
+      - "❌ Look anything up, or take any action"
+      - "❌ Do exact maths reliably every time"
+    say: >
+      Language models are brilliant at understanding questions and writing clear answers.
+      But on their own they are cut off from the world.
+      A model has never seen Study Buddy's private rules. It doesn't know what happened after it was trained. It can't look anything up or take any action.
+      And it can't be trusted to do exact maths every single time.
+      Tools fix all four of these problems. A tool connects the model to real data and real actions.
+
+  - type: slide
+    heading: Workflow vs agent, on the same question
+    image: workflow-vs-agent.png
+    say: >
+      Here's our study question handled both ways.
+      In the workflow at the top, your code runs Python to calculate the minutes, then asks the model to write a friendly reply. Same steps, every time.
+      In the agent at the bottom, the model looks at the question and decides what to do. Maybe it calls calculate study time, maybe get badge, maybe both, maybe neither.
+      When it has what it needs, it answers.
+
+  - type: slide
+    heading: "The big idea: the LLM asks, your code acts"
+    image: tool-calling-sequence.png
+    say: >
+      This diagram shows the single most important idea in the module.
+      Your code sends the question to the model, along with a list of tools.
+      The model doesn't run anything. It sends back a request: please call calculate study time with 40 pages of math.
+      Your code runs the tool and gets 240. Your code sends that result back to the model.
+      And now the model can answer: that will take about 240 minutes.
+      Steps two to five can repeat several times. That repetition is the agent loop.
+
+  - type: slide
+    heading: What an agent is made of
+    image: agent-anatomy.png
+    say: >
+      Every agent, in every framework, is built from the same four parts.
+      The model is the brain. It understands the request and decides what to do.
+      The instructions are the job description: a system prompt that sets the agent's role, rules and tone.
+      The tools are its hands: functions it can call to look things up or take action.
+      And the memory is what it remembers, both this conversation and facts about you.
+
+  - type: slide
+    heading: Where agents go wrong
+    image: where-agents-go-wrong.png
+    say: >
+      Freedom brings new ways to fail, and it's worth knowing them from day one.
+      An agent can loop forever. It can make things up. It can cost too much. And it can do something risky that nobody approved.
+      Each one has a fix, and you'll build every one of these fixes during the course, starting with a step limit in the very next lesson.
+
+  - type: slide
+    heading: Why this course builds agents as graphs
+    image: loop-as-graph.png
+    say: >
+      Finally, notice that the agent loop has a shape. Think, maybe use a tool, go back and think again, and eventually stop.
+      That shape is a graph: boxes for steps, and arrows for the paths between them.
+      From Module 3 you'll build agents exactly like this with LangGraph, so you can see, control and test every step.
+
+  - type: section
+    part: 2
+    heading: The code
+    text: Running 01a_what_is_an_agent.ipynb, cell by cell
+    say: Part two. Let's open the notebook and see all of this happen for real.
+
+  - type: code
+    cells: [setup]
+    note: Load the key, create the model
+    say: >
+      The setup cell is the same as in Module 0. We load the API key from the {.env|dot env} file and create the model, called llm.
+      We're using G P T 6 Luna, OpenAI's newest small model. It's fast, cheap, and good with tools.
+      One thing to remember: models write new text every time, so your answers will be worded differently from mine. The facts and numbers should match.
+
+  - type: code
+    cells: [llm-only]
+    note: "Way 1: one LLM call"
+    say: >
+      The first way: just ask the model, with one call and no help.
+      Look at the answer. The model has never seen Study Buddy's rules, so it can't give a reliable number.
+      This isn't a bug. It's exactly what a model on its own can and can't do.
+
+  - type: code
+    cells: [rules]
+    note: Study Buddy's rules as plain Python
+    say: >
+      Now the second way, a workflow. First we write Study Buddy's rules as ordinary Python functions.
+      Calculate study time multiplies the pages by the minutes per page for the subject. Get badge finds the badge for a week's minutes.
+      Pay attention to two details: the type hints, like amount colon float, and the docstrings in triple quotes. They become very important in a minute.
+
+  - type: code
+    cells: [rules-test]
+    note: Same input, same output, every time
+    say: >
+      A quick test. 40 pages of math take 240 minutes. 80 pages of history take 320. 450 minutes is Steady, and 1,200 is Champion.
+      Plain code is always exactly right.
+
+  - type: code
+    cells: [workflow]
+    note: "Way 2: a workflow. Your code decides the steps"
+    say: >
+      Here's the workflow. Step one, Python does the maths. Step two, the model turns those numbers into a friendly sentence.
+      The numbers in the answer are correct, because Python calculated them.
+      But notice what the workflow needs: the pages, the subject and the minutes so far, already separated. A real student never talks like that.
+
+  - type: code
+    cells: [make-tools]
+    note: "Way 3: an agent. Step 1, make tools"
+    say: >
+      Now the third way, an agent. We wrap our two functions with tool.
+      The tool reads the function's name, its docstring and its type hints, and turns them into a description the model can understand.
+      That's why we wrote those docstrings and type hints so carefully.
+
+  - type: code
+    cells: [bind]
+    note: Give the tools to the model
+    say: >
+      Bind tools creates a version of our model that knows these tools exist.
+      Nothing runs yet. From now on, the list of tools is sent along with every message.
+
+  - type: code
+    cells: [first-tool-call]
+    note: The most important cell in the lesson
+    say: >
+      And now the most important cell in the lesson. We ask the same algebra question.
+      Look at the output. The text answer is empty. Instead, the model sent back a tool request: call calculate study time, with pages 40 and subject math.
+      The model decided it needed a tool, it picked the right one, and it turned the word algebra into the subject math all by itself.
+      That decision-making is what makes this an agent.
+
+  - type: code
+    cells: [no-tool]
+    note: The model decides when NOT to use a tool
+    say: >
+      A good agent also knows when not to use a tool. We say hi and ask what it can help with.
+      This time there's a text answer, and the tool request list is empty. No tool was needed, so the model just answered.
+
+  - type: code
+    cells: [two-tools]
+    note: Two subjects, two tool requests
+    say: >
+      Now a harder question: 40 pages of algebra and 80 pages of history.
+      The model asks for two tool calls in one go, one for math and one for history. It split the question into steps by itself.
+      But notice that it still only asked. It never ran the tools, and there's no final answer yet. Sending the results back is exactly what you'll build in the next lesson.
+
+  - type: code
+    cells: [your-turn]
+    note: "🧪 Your turn"
+    say: >
+      Your turn. Change my question and run the cell, but predict the answer before you run it.
+      Which tool will the model ask for, and with what inputs? Try a biology question, a badge question, and one that needs no tool at all.
+      The notebook also has a short quiz: agent or not? Have a go before you open the answers.
+
+  - type: end
+    heading: Recap
+    bullets:
+      - An **agent** is a program where the LLM **decides the steps**
+      - Workflows are predictable, agents are flexible. Choose on purpose
+      - "`tool(...)` turns a function into a tool. Docstrings and type hints matter"
+      - The LLM **asks** for tools. **Your code** runs them
+      - "Four parts: model, instructions, tools, memory"
+    next: "Lesson 1b · Build an agent loop from scratch, and create Study Buddy v0.1"
+    say: >
+      Let's recap. An agent is a program where the model decides the steps.
+      Workflows are predictable, agents are flexible, and good engineers choose between them on purpose.
+      Tool turns a Python function into something the model can use, and docstrings and type hints are how the model understands it.
+      The model only asks for tools. Your code runs them.
+      And every agent has four parts: a model, instructions, tools and memory.
+      In the next lesson, you'll write the loop that runs the tools and sends the results back, and you'll build the first version of the course project. See you there.

@@ -1,0 +1,12 @@
+# Module id -> student folder and the notebooks it contains.
+# Authoring sources for each module live in authoring/modules/<id>/.
+modules:
+  m00:
+    dir: level-1-foundations/m00-setup
+    notebooks: [00_setup_check]
+  m01:
+    dir: level-1-foundations/m01-what-is-an-ai-agent
+    notebooks: [01a_what_is_an_agent, 01b_agent_loop_from_scratch]
+  m02:
+    dir: level-1-foundations/m02-talking-to-llms
+    notebooks: [02a_chat_with_an_llm, 02b_tool_calling, 02c_structured_output]

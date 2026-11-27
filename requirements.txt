@@ -1,0 +1,14 @@
+# Course packages. Versions are pinned so every student gets the same results.
+# Install with:  pip install -r requirements.txt
+
+langchain==1.5.2
+langchain-core==1.8.5
+langchain-openai==1.8.5
+langgraph==1.2.24
+python-dotenv==1.2.4
+pydantic==2.14.4
+tiktoken==0.14.0
+
+# Notebook support (VS Code uses ipykernel; jupyterlab is optional if you prefer the browser)
+ipykernel==7.4.0
+jupyterlab==4.6.6

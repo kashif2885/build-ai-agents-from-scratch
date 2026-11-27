@@ -1,0 +1,16 @@
+# Secrets
+.env
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# Build outputs (videos are large; publish them separately)
+build/
+dist/
+
+# Student-created data
+*.db
+*.sqlite3

@@ -1,0 +1,177 @@
+lesson: Module 2 · Lesson 2a
+title: "Messages, Tokens and Settings"
+subtitle: How to talk to an LLM, what it costs, and the settings that shape its answers
+notebook: 02a_chat_with_an_llm.ipynb
+
+scenes:
+  - type: title
+    say: >
+      Welcome to Module 2. In Module 1 you built an agent. Now we look closely at its most important part: the model itself.
+      In this lesson you'll learn how conversations really work, what a call costs, which settings change the answers, and how to write instructions the model actually follows.
+
+  - type: section
+    part: 1
+    heading: The ideas
+    text: Messages, memory, tokens, settings and system prompts
+    say: Part one. Five ideas, each one with a picture.
+
+  - type: slide
+    heading: A conversation is a list of messages
+    image: messages-roles.png
+    say: >
+      A conversation with a model is a list of messages, and each message has a role.
+      The system message holds your instructions. Human messages come from the user. AI messages come from the model.
+      Every time you call the model, it reads the whole list, from top to bottom, and writes the next message.
+
+  - type: slide
+    heading: LLMs have no memory
+    image: no-memory.png
+    say: >
+      Here's something that surprises most beginners. A language model remembers nothing between calls.
+      On the left, we tell it our name, and then, in a separate call, we ask for it. It has no idea.
+      On the right, we send the earlier messages along with the question, and now it knows.
+      So when a chat app seems to remember you, it's really the app sending the whole conversation every time.
+
+  - type: slide
+    heading: Tokens, not words
+    image: tokens.png
+    say: >
+      Models don't read words. They read tokens: small chunks of text, about four characters each.
+      Our Study Buddy question is 70 characters, but only 18 tokens.
+      Tokens matter for two reasons. Every model has a maximum number of tokens it can handle, and you pay for every token: the ones you send, and the ones it writes.
+
+  - type: slide
+    heading: Three settings that shape the answer
+    image: knobs.png
+    say: >
+      You can change three main settings when you create the model.
+      Reasoning effort sets how much the model thinks before answering. More thinking helps on hard problems, but it's slower and costs more.
+      Max tokens caps how long the answer can be. Watch out: thinking counts towards that limit too.
+      And temperature controls how varied the wording is. Our course model, G P T 6 Luna, is a reasoning model, so it uses reasoning effort instead of temperature.
+
+  - type: slide
+    heading: Anatomy of a good system prompt
+    image: system-prompt.png
+    say: >
+      Finally, the system prompt: the agent's instructions. A good one has five building blocks.
+      A role: who the assistant is. A task: what it helps with. Rules: what it must and mustn't do, including what to do when it doesn't know.
+      A format: how answers should look. And a tone: how it should sound.
+      Each block removes guesswork, and less guesswork means more reliable behaviour.
+
+  - type: section
+    part: 2
+    heading: The code
+    text: Running 02a_chat_with_an_llm.ipynb, cell by cell
+    say: Part two. Let's see all of this for real.
+
+  - type: code
+    cells: [setup]
+    note: Setup
+    say: The usual setup. Load the key, and create the model.
+
+  - type: code
+    cells: [roles]
+    note: A system message and a human message
+    say: >
+      Here we send a list of two messages: a system message telling the model to answer in one short, friendly sentence, and the user's question.
+      The reply is itself a message, an AI message, and its text is a one-sentence answer, exactly as the system message asked.
+
+  - type: code
+    cells: [no-memory]
+    note: Two separate calls
+    say: >
+      Now the memory test. First call: my name is Sara. Second call: what's my name?
+      The model doesn't know. Nothing from the first call was carried into the second.
+
+  - type: code
+    cells: [with-history]
+    note: One call with the history
+    say: >
+      This time we send the history: what the user said, what the model replied, and the new question.
+      And now the answer is Sara. That's all memory is: your code sending the conversation again. In Module 5, LangGraph will do this for you.
+
+  - type: code
+    cells: [tokenize]
+    note: Seeing real tokens
+    say: >
+      Tiktoken is OpenAI's tokenizer. Our 70-character question becomes 18 tokens.
+      Look at the pieces. Most words are a single token, and many tokens start with a space.
+
+  - type: code
+    cells: [usage]
+    note: Exact counts from usage metadata
+    say: >
+      You don't need tiktoken to know what a call used. Every reply has usage metadata with the exact numbers.
+      Input tokens are everything we sent. Output tokens are everything the model wrote, and you can see how many of those were hidden thinking.
+
+  - type: code
+    cells: [cost]
+    note: Turning tokens into dollars
+    say: >
+      Prices are quoted per million tokens, with one price for input and another for output.
+      This little function multiplies and adds them. One call costs a tiny fraction of a cent, and a thousand calls like it cost only a few cents.
+      Prices change, so always check OpenAI's pricing page.
+
+  - type: code
+    cells: [effort]
+    note: Reasoning effort, none vs high
+    say: >
+      Now reasoning effort. We give the model a classic trick question at two effort levels, and print the time, the thinking tokens, and the answer.
+      With effort none, there are zero thinking tokens. With high, the model thinks first. Both get the right answer here, five cents, because this puzzle is easy for it.
+      On harder, multi-step problems, extra thinking makes a real difference.
+
+  - type: code
+    cells: [max-tokens]
+    note: Max tokens, with thinking off
+    say: >
+      Max tokens caps the length. With thinking turned off and a limit of 25, the answer simply stops mid-sentence after exactly 25 tokens.
+
+  - type: code
+    cells: [max-tokens-trap]
+    note: "⚠️ The max tokens trap"
+    say: >
+      Now the same limit with thinking turned on. The answer is completely empty, even though 25 tokens were used.
+      The model spent its whole budget thinking and had nothing left for the answer. If you use max tokens with a reasoning model, give it plenty of room.
+
+  - type: code
+    cells: [temperature]
+    note: Temperature, on a non-reasoning model
+    say: >
+      Temperature only works on non-reasoning models, so here we use G P T 5.4 mini. We ask for a robot coffee-shop name, three times at temperature zero and three times at one point five.
+      Higher temperature allows more adventurous word choices. But notice: even at zero, the names aren't identical. Low temperature means more focused, not perfectly repeatable.
+
+  - type: code
+    cells: [vague-prompt]
+    note: A vague system prompt
+    say: >
+      Now system prompts. We ask whether Study Buddy gives out a certificate at the end of a course, with a vague system prompt: you are a helpful study assistant.
+      The model has never heard of Study Buddy, so it guesses. In this run it assumes Study Buddy is some course, and tells us to check the course page. Nothing told it what Study Buddy can and can't do.
+
+  - type: code
+    cells: [good-prompt]
+    note: A system prompt with all five blocks
+    say: >
+      Now a system prompt with all five blocks: a role, a task, rules that list exactly what Study Buddy can help with and say what to do when something isn't covered, a format, and a tone.
+      The answer is short and honest. Study Buddy doesn't have information about certificates, so it points you to your teacher or course provider. No made-up policy. Same model, same question, much better behaviour.
+
+  - type: code
+    cells: [your-turn]
+    note: "🧪 Your turn"
+    say: >
+      Your turn. This example is a system prompt for a library assistant, tested with one question it can answer and one it can't.
+      Notice that it admits it doesn't know the pet policy instead of inventing one. Now write a system prompt for an assistant of your own, and test it the same way.
+
+  - type: end
+    heading: Recap
+    bullets:
+      - A conversation is a **list of messages** with roles
+      - LLMs have **no memory**. Your code sends the history
+      - You pay per **token**, for input and output
+      - "Reasoning effort, max tokens, temperature"
+      - "Good system prompt: role, task, rules, format, tone"
+    next: "Lesson 2b · Tool calling, step by step"
+    say: >
+      Let's recap. A conversation is a list of messages with roles. Models have no memory, so your code sends the history.
+      You pay for every token you send and every token the model writes, including its thinking.
+      Reasoning effort, max tokens and temperature shape the answer. And a good system prompt has a role, a task, rules, a format and a tone.
+      Next, we look inside tool calling. See you there.

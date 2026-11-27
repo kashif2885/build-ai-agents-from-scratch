@@ -1,0 +1,118 @@
+lesson: Module 0 · Setup
+title: Setup Check
+subtitle: Make sure your computer is ready, and get your first answer from an LLM
+notebook: 00_setup_check.ipynb
+
+scenes:
+  - type: title
+    say: >
+      Welcome to Build AI Agents from Scratch, a course by Kashif Amjad. This is Module zero, the setup check.
+      In this short video we'll make sure your computer is ready for the course, and you'll get your very first answer from an AI model.
+
+  - type: section
+    part: 1
+    heading: The ideas
+    text: What you install, and how the pieces fit together
+    say: Part one. Before we run any code, let's look at the big picture.
+
+  - type: slide
+    heading: How the pieces fit together
+    image: setup-map.png
+    say: >
+      Here's everything in one picture. On the left is your computer.
+      You work in VS Code, where you open notebooks. Each notebook runs on Python, inside a private environment called {.venv|dot venv}.
+      Your secret API key lives in a file called {.env|dot env}, and Python loads it when the notebook starts.
+      On the right is the cloud. When your code asks a question, Python sends it to the OpenAI API, and the model sends back an answer.
+      Later, from Module 3, LangSmith will record everything your agents do.
+
+  - type: slide
+    heading: How to use a notebook
+    image: run-a-cell.png
+    say: >
+      A notebook is a document made of cells. Text cells explain things. Code cells hold Python that you run.
+      The rhythm is always the same. Read the text. Run the code with Shift plus Enter. Then check the output against the You should see box.
+      And then move on to the next cell, always from top to bottom.
+
+  - type: big
+    text: Your API key is a password. Keep it in **.env**, never in your code.
+    note: Never print it, share it, or upload it.
+    say: >
+      One rule before we start. Your API key is a password, and anyone who has it can spend your money.
+      Keep it in the {.env|dot env} file, never in your code. Never print it, never share it, and never upload it.
+
+  - type: section
+    part: 2
+    heading: The code
+    text: Running 00_setup_check.ipynb, cell by cell
+    say: Part two. Let's run the setup notebook together, one cell at a time.
+
+  - type: code
+    cells: [hello]
+    note: Your first code cell
+    say: >
+      Our first code cell does two things. Print shows a message.
+      And because two plus two is the last line, the notebook automatically shows its value: four.
+      If you can see both, your notebook can run Python.
+
+  - type: code
+    cells: [python-version]
+    note: Python 3.11 or newer
+    say: >
+      Next, we check the Python version with the sys module.
+      The parts in curly braces inside the f-string are replaced with real values.
+      Anything from three point eleven up is fine, and we get the green tick.
+
+  - type: code
+    cells: [packages]
+    note: The four course packages
+    say: >
+      Now the four course packages: LangChain, the OpenAI connector, LangGraph, and python dot env.
+      Each line shows a green tick and a version number. Your numbers may be a little higher than these, and that's fine.
+
+  - type: code
+    cells: [load-env]
+    note: Load the secret key file
+    say: >
+      This cell loads the {.env|dot env} file. Load dot env looks in this folder and every folder above it, so it finds the file in the main course folder.
+      True means the file was found.
+
+  - type: code
+    cells: [check-key]
+    note: Check the key without printing it
+    say: >
+      Here we check the key without ever printing it. We only test that it exists, and that it starts with s k dash.
+      A green tick means the key is set.
+
+  - type: code
+    cells: [first-llm]
+    note: "🎉 Your first LLM call"
+    say: >
+      And here's the exciting part. We create a ChatOpenAI object called llm, send it one message with invoke, and print the text of the reply.
+      There it is: a friendly welcome, written by the model.
+      Your sentence will be different from this one, because language models write new text every time. That's normal.
+
+  - type: code
+    cells: [langsmith]
+    note: Not needed until Module 3
+    say: >
+      LangSmith isn't needed until Module 3, so this cell only tells us whether its key is set yet. Either message is fine today.
+
+  - type: code
+    cells: [your-turn]
+    note: "🧪 Your turn"
+    say: >
+      Finally, it's your turn. Change the text in my question to anything you like, and run the cell again.
+      Try a few different questions to get a feel for how the model answers.
+
+  - type: end
+    heading: You're ready
+    bullets:
+      - ✅ Python 3.11 or newer
+      - ✅ All four course packages
+      - ✅ A working OpenAI API key in **.env**
+      - ✅ Your first answer from an LLM
+    next: "Module 1 · What Is an AI Agent?"
+    say: >
+      And that's it. You have Python, the course packages, a working API key, and your first answer from a language model.
+      If any check showed a red cross, the troubleshooting tables in the notebook and in the guide will help.
+      In Module 1 we find out what an AI agent really is, and you'll build one from scratch. See you there.

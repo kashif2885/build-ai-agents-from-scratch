@@ -1,0 +1,185 @@
+lesson: Module 1 · Lesson 1b
+title: Build an Agent Loop from Scratch
+subtitle: About 20 lines of plain Python that power every AI agent, and Study Buddy v0.1
+notebook: 01b_agent_loop_from_scratch.ipynb
+
+scenes:
+  - type: title
+    say: >
+      Welcome to Lesson 1b. In the last lesson, the model asked for a tool and then nothing happened.
+      Today you'll finish the job. You'll write the agent loop yourself, in plain Python, and build the first version of the course project.
+      As always: first the ideas, then the code, cell by cell.
+
+  - type: section
+    part: 1
+    heading: The ideas
+    text: Messages, the loop, and why every loop needs a limit
+    say: Part one. Three ideas, and then you'll be ready to write the loop.
+
+  - type: slide
+    heading: "Recap: the LLM asks, your code acts"
+    image: tool-calling-sequence.png
+    say: >
+      Here's the picture from last time. The model sends back a tool request. Your code runs the tool. Your code sends the result back.
+      Then the model can either ask for another tool, or give the final answer.
+      Today, you're writing the "your code" column.
+
+  - type: slide
+    heading: A conversation is a list of messages
+    bullets:
+      - "📋 **SystemMessage:** your instructions to the agent"
+      - "🙋 **HumanMessage:** what the user said"
+      - "🧠 **AIMessage:** the LLM's reply, or a tool request"
+      - "🔧 **ToolMessage:** a tool's result, sent back by your code"
+    say: >
+      To talk to a model over several turns, we keep the whole conversation in a list of messages.
+      A system message holds your instructions: the agent's role and rules.
+      A human message is what the user said. An AI message is the model's reply, which might be a tool request.
+      And a tool message is a tool's result, which your code sends back.
+      Every time we call the model, we send it the whole list, so it always sees the full story.
+
+  - type: slide
+    heading: The agent loop
+    image: agent-loop.png
+    say: >
+      Here's the loop we'll write. Think: send the messages to the model.
+      If it asks for a tool, act: run that tool. Then observe: add the result to the messages.
+      Then think again. And when the model stops asking for tools, it's done, and we return its answer.
+
+  - type: big
+    text: Every agent loop needs a **step limit**.
+    note: Without one, a confused agent can call tools forever, and every call costs money.
+    say: >
+      One more idea, and it's a safety rule. Every agent loop needs a step limit.
+      Without one, a confused agent could keep calling tools forever, and every single call costs time and money.
+
+  - type: section
+    part: 2
+    heading: The code
+    text: Running 01b_agent_loop_from_scratch.ipynb, cell by cell
+    say: Part two. Let's build it.
+
+  - type: code
+    cells: [setup]
+    note: Same setup as Lesson 1a
+    say: >
+      The setup cell gathers everything from Lesson 1a into one place: the model, Study Buddy's rules as Python functions, and the two tools bound to the model.
+      There's one new thing, tools by name. It's a dictionary from each tool's name to the tool itself, so when the model asks for a tool by name, we can find it.
+
+  - type: code
+    cells: [messages]
+    note: The instructions and the question
+    say: >
+      Now we start the conversation. The system prompt tells the model it's Study Buddy, created by Kashif Amjad, to use the tools for every calculation, and never to guess a number.
+      This is the instructions part of our agent.
+      Then we add the user's question as a human message. Two messages so far.
+
+  - type: code
+    cells: [first-call]
+    note: "🧠 Think"
+    say: >
+      Step two: think. We send the messages to the model, and add its reply to the list.
+      As expected, there's no text answer. It's a tool request for calculate study time, with 40 pages of math.
+      Notice the request has an id. We'll need it in a moment.
+
+  - type: code
+    cells: [run-tool]
+    note: "🔧 Act"
+    say: >
+      Step three: act. This is the part the model can't do.
+      We take the first tool request, look up the tool by its name, and invoke it with the inputs the model chose.
+      The result is 240, calculated by our own Python code.
+
+  - type: code
+    cells: [tool-message]
+    note: "👀 Observe"
+    say: >
+      Step four: observe. We wrap the result in a tool message, with the tool call id from the request.
+      That id is how the model knows which request this result belongs to.
+      The conversation now has four messages: system, human, the AI's tool request, and the tool's result.
+
+  - type: code
+    cells: [final-answer]
+    note: "🧠 Think again, then done"
+    say: >
+      Step five: think again. We send the whole conversation back.
+      Now the model has the number it needed, so it gives a friendly final answer: 240 minutes.
+      And the tool request list is empty. An empty list means the model is done.
+
+  - type: code
+    cells: [show-conversation]
+    note: The whole conversation, step by step
+    say: >
+      Now we print the whole conversation, one line per message, exactly as the model saw it.
+      The instructions, the question, the model's tool request, the tool's result of 240, and the final answer.
+      You just ran one full turn of the agent loop by hand. Every agent framework does exactly this. It just writes the loop for you.
+
+  - type: code
+    cells: [agent-loop]
+    note: The agent loop, in about 20 lines
+    say: >
+      Now we turn those steps into a loop. Read it slowly, because every line is something you just did by hand.
+      We start the messages. Then, for at most max steps rounds, we think by invoking the model.
+      If there are no tool calls, we're done, and we return the answer.
+      Otherwise, for every tool call, we act by running the tool, and observe by adding a tool message.
+      And if we run out of steps, we return a polite safety message.
+
+  - type: code
+    cells: [test-simple]
+    note: "Test 1: a simple question"
+    say: >
+      Test one, our algebra question. One tool call in step one, then the final answer in step two.
+      240 minutes. The loop works.
+
+  - type: code
+    cells: [test-multi]
+    note: "Test 2: several steps, planned by the LLM"
+    say: >
+      Test two is harder: algebra, history, and 300 minutes already studied this week. What's the new total, and the badge?
+      In step one the model asks for both subjects at once. In step two it asks for the badge of the new total, 860 minutes, which is Focused. Then it answers.
+      We never wrote that plan. The model worked out the order by itself, and that's exactly what "the model decides the steps" means.
+
+  - type: code
+    cells: [test-no-tool]
+    note: "Test 3: no tools needed"
+    say: >
+      Test three: just saying hi. The model answers in step one, without any tools, and the loop ends straight away.
+
+  - type: code
+    cells: [step-limit]
+    note: "🛑 Forcing the step limit"
+    say: >
+      Now let's see the safety net. We give the multi-step question only one step.
+      The model gets one round of tools, and then the loop stops with our safety message.
+      In a real agent, this limit protects you from runaway loops and runaway bills. In LangGraph, it's called the recursion limit.
+
+  - type: code
+    cells: [study-buddy]
+    note: "🎓 Project milestone: Study Buddy v0.1"
+    say: >
+      And now, the course project begins. Ask study buddy is version zero point one of Study Buddy: our loop with a friendly name.
+      Three questions, three correct answers, all calculated by the tools.
+      Follow the checklist in the module guide to save this as study buddy dot py. You'll add a new ability to it in every module.
+
+  - type: code
+    cells: [your-turn]
+    note: "🧪 Your turn: add a tool"
+    say: >
+      Your turn. This cell adds a third tool that converts minutes into hours, rebuilds the tool list, and asks a question.
+      Notice we didn't change the loop at all. Adding a tool is just adding a function.
+      Now write your own tool, minutes to next badge, the same way. And try breaking things on purpose, as the notebook suggests. It's the fastest way to learn.
+
+  - type: end
+    heading: Recap
+    bullets:
+      - A conversation is a **list of messages**
+      - "The loop: 🧠 Think → 🔧 Act → 👀 Observe, until there are no tool calls"
+      - "`tool_call_id` links each result to its request"
+      - Always set a **step limit**
+      - "🎓 You built **Study Buddy v0.1**"
+    next: "Module 2 · Talking to LLMs: messages, prompts, tool calling and structured output"
+    say: >
+      Let's recap. A conversation is a list of messages. The agent loop is think, act, observe, repeated until the model stops asking for tools.
+      The tool call id links each result to its request. And every loop needs a step limit.
+      Best of all, you built a working agent from about 20 lines of plain Python, and the first version of the course project.
+      In Module 2 we'll look closer at how to talk to language models, including how to get clean, structured data back. See you there.

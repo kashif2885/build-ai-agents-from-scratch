@@ -1,0 +1,146 @@
+lesson: Module 2 · Lesson 2b
+title: Tool Calling, Step by Step
+subtitle: What the LLM really sees, how to write tools it uses correctly, and what to do when they fail
+notebook: 02b_tool_calling.ipynb
+
+scenes:
+  - type: title
+    say: >
+      Welcome to Lesson 2b. In Module 1, the model picked the right tool almost like magic. It isn't magic.
+      The model chooses tools by reading their descriptions. Today you'll see exactly what it reads, write tools it uses correctly, and make your tools safe when something goes wrong.
+
+  - type: section
+    part: 1
+    heading: The ideas
+    text: What the LLM sees, and what makes a good tool
+    say: Part one. Two ideas, and they change how you write every tool.
+
+  - type: slide
+    heading: What the LLM actually sees
+    image: tool-schema.png
+    say: >
+      The model never sees your Python code. The tool decorator turns your function into a small JSON description, and that's all the model gets.
+      The function name becomes the tool's name. The docstring becomes its description. And the type hints become its parameters.
+      A Literal type becomes a fixed list of allowed values, so the model can only choose one of them.
+
+  - type: slide
+    heading: Five rules for tools LLMs use correctly
+    bullets:
+      - "Name it **verb + noun**: `calculate_study_time`"
+      - "Name inputs clearly: `pages`, not `a`"
+      - "Explain each input, **with units**"
+      - "Use `Literal` for fixed choices"
+      - "**One job** per tool"
+    say: >
+      So here are five rules. Give the tool a verb plus noun name, like calculate study time.
+      Give inputs clear names: pages, not a. Explain each input in the docstring, including units like minutes or pages.
+      Use Literal whenever there's a fixed set of valid values. And give each tool one job. Two small tools beat one tool that does everything.
+
+  - type: big
+    text: When a tool fails, send the **error** back to the LLM as its result.
+    note: The LLM can then retry or explain, and your program never crashes.
+    say: >
+      And one more idea. Real tools fail: bad inputs, services that are down, timeouts.
+      Instead of letting an error crash your program, catch it, and send the error message back to the model as the tool's result.
+      The model can then try again, or explain the problem to the user.
+
+  - type: section
+    part: 2
+    heading: The code
+    text: Running 02b_tool_calling.ipynb, cell by cell
+    say: Part two. Let's write some tools.
+
+  - type: code
+    cells: [setup]
+    note: Setup, plus Literal
+    say: The usual setup, plus one new import, Literal, which we'll use to limit a tool's inputs to fixed choices.
+
+  - type: code
+    cells: [decorator]
+    note: The @tool decorator
+    say: >
+      In Module 1 we wrote tool, open bracket, function name. The more common style is to put at-tool on the line above the function. It does exactly the same thing.
+      We can read the tool's name, its description, which is the docstring, and its inputs: pages is a whole number, and subject is a string.
+
+  - type: code
+    cells: [invoke-tool]
+    note: Test the tool on its own
+    say: >
+      A tool is still ordinary code, so test it on its own first. Invoke it with a dictionary of inputs. 240 minutes for the math, 320 for the history. If a tool gives wrong answers, your agent will too.
+
+  - type: code
+    cells: [schema]
+    note: The JSON the LLM receives
+    say: >
+      Convert to OpenAI tool shows the exact JSON the model receives: the name, the description, and the parameters with their types.
+      This is the model's entire instruction manual for this tool.
+
+  - type: code
+    cells: [bad-tool]
+    note: A badly written tool
+    say: >
+      Let's prove that descriptions matter. Here's the same calculation written badly: a vague name, calc, inputs called a and c, and a one-word docstring.
+      We ask about 50 pages of chemistry notes. In this run the model didn't call the tool at all. It couldn't tell what calc does. Other times it guesses the inputs. Either way, the agent fails.
+
+  - type: code
+    cells: [good-tool]
+    note: The same tool, written well
+    say: >
+      Now the good version. A clear name, clear inputs, a docstring that explains each input with examples, and subject as a Literal of four values.
+      The model calls it correctly: pages 50, subject science. And in the JSON, the subject now has an enum, the four allowed values. The model can't send anything else.
+
+  - type: code
+    cells: [toolbox]
+    note: Three tools, two calls
+    say: >
+      Next, a small toolbox with three tools, and a question that needs two of them: which badge is 1,200 minutes of study, and how many hours is that?
+      The model asks for both tools in one reply, get badge and minutes to hours, each with 1,200. It matched each part of the question to the right tool.
+
+  - type: code
+    cells: [force-tool]
+    note: Forcing a tool with tool_choice
+    say: >
+      You can force the model to call a specific tool with tool choice. Here we force get badge, and just say hello there.
+      The model obeys, and calls get badge with minutes zero. It made up an input, because hello has nothing to do with minutes. That's why you should force tools only when every input really needs them.
+
+  - type: code
+    cells: [failing-tool]
+    note: A tool that can fail
+    say: >
+      Now, failures. We add a rule: the number of pages must be positive. Calling the tool with minus 50 raises a ValueError, with a clear message.
+
+  - type: code
+    cells: [safe-invoke]
+    note: Catch errors, return them as text
+    say: >
+      Safe invoke wraps any tool. If it works, we get the result. If it fails, we get the error as text, instead of a crash. 240 for the good call, and a clear error for the bad one.
+
+  - type: code
+    cells: [error-to-llm]
+    note: The LLM recovers from the error
+    say: >
+      Now let's see what the model does with an error. We fake one round of the loop. The student said their teacher took 50 pages off the reading list. The model called the tool with minus 50 pages, and we send back the error message.
+      Look at the reply. The model read the error, and tried again with corrected inputs, 50 instead of minus 50. Errors are information. Clear error messages let the model fix its own mistakes.
+
+  - type: code
+    cells: [your-turn]
+    note: "🧪 Your turn: a redemption tool"
+    say: >
+      Your turn. This book session tool takes a number of minutes and a kind of session, which is a Literal of three choices: solo, group or tutor.
+      The JSON shows the enum, and when we ask for an hour with a tutor, the model calls it with exactly the right inputs: 60 minutes, tutor.
+      Now try the experiments in the notebook: a redemption below the minimum, and what happens without the Literal.
+
+  - type: end
+    heading: Recap
+    bullets:
+      - "`@tool` turns a function into a tool. Test it on its own"
+      - The LLM sees only **JSON**: name, description, parameters
+      - Clear names, explained inputs and `Literal` mean correct calls
+      - Forced tools get **made-up inputs**
+      - Send errors back as text so the LLM can **recover**
+    next: "Lesson 2c · Structured output, and Study Buddy v0.2"
+    say: >
+      Let's recap. The tool decorator turns a function into a tool, and you should always test tools on their own.
+      The model sees only a JSON description, so clear names, explained inputs and Literal choices lead to correct calls.
+      Forcing a tool can lead to made-up inputs. And when a tool fails, send the error back as text, so the model can recover.
+      Next, structured output, and version 0.2 of Study Buddy.

@@ -1,0 +1,10 @@
+# Extra packages for building course materials (authors only)
+nbformat
+nbclient
+nbconvert
+mistune
+pyyaml
+playwright
+edge-tts
+imageio-ffmpeg
+pillow

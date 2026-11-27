@@ -1,0 +1,172 @@
+lesson: Module 2 · Lesson 2c
+title: "Structured Output: Clean Data from an LLM"
+subtitle: Turn messy text into typed Python objects, and build Study Buddy v0.2
+notebook: 02c_structured_output.ipynb
+
+scenes:
+  - type: title
+    say: >
+      Welcome to Lesson 2c, the last lesson of Level 1. Language models write text for people. But your code needs data: numbers it can add, and categories it can check.
+      Today you'll learn to get clean, reliable data out of a model, and use it to make Study Buddy smarter.
+
+  - type: section
+    part: 1
+    heading: The ideas
+    text: Why text breaks code, and how schemas fix it
+    say: Part one. Let's see the problem, and the fix.
+
+  - type: big
+    text: Text is for **people**. Data is for **code**.
+    note: "Free text changes shape: “study”, “Study.”, “This is about studying…”"
+    say: >
+      Imagine asking a model whether a question is about study, account or general.
+      Sometimes it says study, sometimes Study with a capital S, sometimes a whole sentence. A person understands all of those. But code that checks whether the answer equals study breaks on every one.
+
+  - type: slide
+    heading: "Structured output: from messy text to clean data"
+    image: structured-output.png
+    say: >
+      Structured output fixes this. You describe the exact shape of data you want, called a schema, using a Pydantic class.
+      The model is required to fill in that shape, and you get back a real Python object.
+      Messy text like "forty pages of my algebra book" becomes pages equals 40, a real number your code can use straight away.
+
+  - type: slide
+    heading: Making a schema precise
+    bullets:
+      - "`Literal[...]`: only these exact values"
+      - "`Field(description=...)`: tells the LLM what goes in"
+      - "`Field(ge=0, le=1)`: a number between limits"
+      - "Lists and nested models for complex data"
+    say: >
+      Three tools make a schema precise. Literal allows only a fixed list of values.
+      Field with a description tells the model what belongs in each field, and those descriptions work just like prompts.
+      Field with g e and l e keeps a number between limits. And schemas can contain lists, and even other schemas.
+
+  - type: slide
+    heading: "Study Buddy v0.2: sort first, then answer"
+    image: study-buddy-v02.png
+    say: >
+      And here's what we'll build. Version 0.2 of Study Buddy classifies every question first.
+      Study questions go to the agent loop with tools. Account questions get a polite "not yet". And general questions get one friendly model call.
+      This only works because the classifier's answer is guaranteed to be one of exactly three values.
+
+  - type: section
+    part: 2
+    heading: The code
+    text: Running 02c_structured_output.ipynb, cell by cell
+    say: Part two. Let's build it.
+
+  - type: code
+    cells: [setup]
+    note: Setup
+    say: The usual setup.
+
+  - type: code
+    cells: [free-text]
+    note: The problem with free text
+    say: >
+      First, the problem. We ask the model to sort three questions. The answers are sensible, but look at their shapes: a capital letter and a full stop on every one. Other runs may even give a whole sentence.
+
+  - type: code
+    cells: [fragile-check]
+    note: A check that breaks
+    say: >
+      Now our code checks whether the answer equals study. No match. The model's answer isn't exactly the same text, even though a person would read it the same way.
+      This is exactly the kind of bug that breaks real apps.
+
+  - type: code
+    cells: [pydantic-basics]
+    note: Pydantic in two minutes
+    say: >
+      The fix starts with Pydantic. A Pydantic class lists each field and its type. Here, a study task has pages, which is a whole number, and a subject, which is a string.
+      We create one, read each field, and do maths with the pages straight away. It works like any Python object.
+
+  - type: code
+    cells: [validation]
+    note: Pydantic checks the data
+    say: >
+      Pydantic also checks data. The text "25" is sensibly converted to the number 25.
+      But "a lot" isn't a number, so Pydantic refuses it with a clear error. Bad data is caught immediately.
+
+  - type: code
+    cells: [structured]
+    note: with_structured_output
+    say: >
+      Now we connect Pydantic to the model with with structured output. We give it messy text: I've got to get through forty pages of my algebra book before Friday.
+      We get back a real StudyTask object. The word forty became the number 40, and our code can do maths with it straight away.
+      But look at the subject. Plain string allows any text, so the model can write whatever it likes there. Let's fix that.
+
+  - type: code
+    cells: [intent-schema]
+    note: A precise schema
+    say: >
+      Here's a precise schema for routing questions. Intent is a Literal of exactly three values, study, account and general, with a description of what belongs in each.
+      Confidence is a number between zero and one. And reasoning is one short sentence.
+
+  - type: code
+    cells: [classify]
+    note: Classifying four questions
+    say: >
+      We classify four questions. Every intent is exactly study, account or general, with a confidence and a reason.
+      The last question, about study minutes and cancelling a subscription, mixes two topics. Look at which one the model chose, and how it explained it.
+
+  - type: code
+    cells: [reliable-check]
+    note: The check that works every time
+    say: And now the same check that failed earlier works, every time, because intent can only ever be one of three exact values.
+
+  - type: code
+    cells: [nested]
+    note: Lists and nested data
+    say: >
+      Schemas can hold lists. A study plan contains a list of study tasks. From one sentence, the model extracts three tasks: math, history and other, each with its pages.
+
+  - type: code
+    cells: [extract-then-calculate]
+    note: Extract with the LLM, calculate with code
+    say: >
+      And now plain Python takes over, and calculates the minutes for each task: 180, 200 and 60, for a total of 440 minutes.
+      Extract with the model, calculate with code. The model handles language, Python handles maths, and both do what they're best at.
+
+  - type: code
+    cells: [include-raw]
+    note: The safe pattern
+    say: >
+      For anything important, add include raw equals true. You get three things back: the raw reply, the parsed object, and a parsing error, which is None when everything worked.
+      If something ever doesn't fit, your code can fall back safely instead of crashing.
+
+  - type: code
+    cells: [study-buddy-setup]
+    note: The agent loop from Module 1
+    say: >
+      Now the project. This cell collects the tools and the agent loop from Module 1. Notice calculate study time now uses a Literal subject, just like you learned in the last lesson.
+
+  - type: code
+    cells: [study-buddy]
+    note: "🎓 Study Buddy v0.2: classify, then route"
+    say: >
+      And here's version 0.2. Ask study buddy classifies the question, then an ordinary if statement picks the path.
+      The biology and algebra question goes to the study agent, and gets 250 minutes from the tools. The password question gets the polite account message. And when we ask who created it, Study Buddy says it was created by Kashif Amjad.
+      Follow the checklist in the module guide to update your own Study Buddy file.
+
+  - type: code
+    cells: [your-turn]
+    note: "🧪 Your turn"
+    say: >
+      Your turn. This cell extracts a student profile, with a name, a level, and a list of favourite subjects, from a short message.
+      Then try exercise one: add a complaint route to the classifier and to Study Buddy. The solution is in the notebook if you need it.
+
+  - type: end
+    heading: Level 1 complete!
+    bullets:
+      - Free text is for people. **Code needs data**
+      - Pydantic describes and **validates** data
+      - "`with_structured_output` returns typed objects"
+      - "`Literal` and `Field` make schemas precise"
+      - "🎓 **Study Buddy v0.2** classifies, then routes"
+    next: "Level 2 · Module 3 · Your first graph with LangGraph"
+    say: >
+      Let's recap. Free text is for people, but code needs data. Pydantic describes the shape of data and validates it.
+      With structured output, the model returns typed Python objects, and Literal and Field make the schema precise.
+      And you built version 0.2 of Study Buddy, which classifies every question and then routes it.
+      That's the end of Level 1. Congratulations! In Level 2, you'll rebuild Study Buddy as a LangGraph graph, the way professional agents are built. See you there.
